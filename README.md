@@ -1,56 +1,79 @@
-# Welcome to your Expo app 👋
+# 🎵 BeatHub
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+**BeatHub** est une application mobile de blind test musical développée avec **React Native** et **Expo**.
 
-## Get started
+Le principe est simple : écouter des extraits musicaux et retrouver le titre le plus rapidement possible !
 
-1. Install dependencies
+## 🎯 Objectif du projet
 
-   ```bash
-   npm install
-   ```
+Développer une application de blind test permettant aux utilisateurs de tester leurs connaissances musicales.
 
-2. Start the app
+## 🛠️ Technologies utilisées
 
-   ```bash
-   npx expo start
-   ```
+| Technologie | Utilisation |
+|---|---|
+| React Native | Développement mobile |
+| Expo | Environnement de développement |
+| TypeScript | Typage et développement |
+| Deezer API | Recherche et récupération des morceaux |
+| Git / GitHub | Gestion du code source |
 
-In the output, you'll find options to open the app in a
+## 🚀 Installation
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+### Prérequis
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+- Node.js (version LTS recommandée)
+- npm
+- Git
+- Expo Go pour tester sur mobile
 
-## Get a fresh project
-
-When you're ready, run:
+### Récupérer le projet
 
 ```bash
-npm run reset-project
+git https://github.com/Maurodragmar/BeatHub.git
+cd BeatHub
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+### Installer les dépendances
 
-### Other setup steps
+```bash
+npm install
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+### Lancer le projet
 
-## Learn more
+```bash
+npx expo start
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+Scanner le QR code avec Expo Go pour ouvrir l'application sur un téléphone.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## 🎧 API Deezer
 
-## Join the community
+BeatHub utilise l'API Deezer pour récupérer les informations des morceaux.
 
-Join our community of developers creating universal apps.
+La recherche permet notamment de récupérer :
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- L'identifiant du morceau
+- Le titre
+- Le nom de l'artiste
+- La pochette de l'album
+- L'URL de préécoute
+
+**État actuel :** la recherche Deezer et la récupération des morceaux fonctionnent sur Expo Go. La compatibilité avec Expo Web reste à résoudre en raison des restrictions CORS.
+
+## 🎮 Déroulement d'une partie
+
+1. L'utilisateur lance une nouvelle partie.
+2. Un nombre défini de morceaux sont sélectionnés parmis une playlist choisie.
+3. Un extrait musical est joué pendant 15 secondes maximum (peut changer).
+4. L'utilisateur renseigne le titre.
+5. La bonne réponse est révélée.
+6. Le morceau suivant est lancé.
+7. À la fin des dix morceaux, le score final est affiché.
+
+## 📌 État du développement
+
+Le projet est actuellement en cours de développement.
+
+Les premières fonctionnalités de récupération des données musicales via Deezer sont opérationnelles. Les interfaces, la mécanique de jeu et les fonctionnalités complémentaires sont encore en développement.
