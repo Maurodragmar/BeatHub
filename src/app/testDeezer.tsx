@@ -13,6 +13,7 @@ import {
 import {
     extractPlaylistId,
     getPlaylistById,
+    getRandomTracks,
     searchTracks,
 } from "../services/deezer/deezerServices";
 import type { Track } from "../models/Track";
@@ -58,7 +59,13 @@ export default function TestDeezer() {
             }
 
             const results = await getPlaylistById(playlistId);
-            setPlaylists(results);
+            const playlistsWithRandomTracks = await Promise.all(
+                results.map(async (playlist) => ({
+                    ...playlist,
+                    tracks: await getRandomTracks(3, playlist),
+                }))
+            );
+            setPlaylists(playlistsWithRandomTracks);
         } catch (err) {
             setPlaylistError("Impossible de récupérer la playlist.");
         } finally {

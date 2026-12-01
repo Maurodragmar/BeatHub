@@ -29,6 +29,7 @@ export async function searchTracks(query: string): Promise<Track[]> {
     return uniqueTracks;
 }
 
+
 export async function extractPlaylistId(url: string): Promise<string | null> {
   try {
     if (/^\d+$/.test(url.trim())) {
@@ -85,3 +86,7 @@ export async function getPlaylistById(id: string): Promise<Playlist[]> {
     return playlist ? [playlist] : [];
 }
 
+export async function getRandomTracks(count: number, playlist: Playlist): Promise<Track[]> {
+    const shuffledTracks = [...playlist.tracks].sort(() => 0.5 - Math.random());
+    return shuffledTracks.slice(0, count);
+}
