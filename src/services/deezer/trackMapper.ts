@@ -1,4 +1,4 @@
-import { Track } from "../../models/Tracks";
+import { Track } from "../../models/Track";
 
 export function mapDeezerTrack(data: any): Track | null {
   if (

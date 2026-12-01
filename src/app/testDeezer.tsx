@@ -10,14 +10,23 @@ import {
     StyleSheet,
 } from "react-native";
 
-import { searchTracks } from "../services/deezer/deezerServices";
-import type { Track } from "../models/Tracks";
+import {
+    extractPlaylistId,
+    getPlaylistById,
+    searchTracks,
+} from "../services/deezer/deezerServices";
+import type { Track } from "../models/Track";
+import type { Playlist } from "../models/Playlist";
 
 export default function TestDeezer() {
     const [query, setQuery] = useState("Daft Punk");
     const [tracks, setTracks] = useState<Track[]>([]);
+    const [playlistQuery, setPlaylistQuery] = useState("");
+    const [playlists, setPlaylists] = useState<Playlist[]>([]);
     const [loading, setLoading] = useState(false);
+    const [playlistLoading, setPlaylistLoading] = useState(false);
     const [error, setError] = useState("");
+    const [playlistError, setPlaylistError] = useState("");
 
     async function handleSearch() {
         try {
@@ -35,6 +44,28 @@ export default function TestDeezer() {
         }
     }
 
+    async function handlePlaylistTest() {
+        try {
+            setPlaylistLoading(true);
+            setPlaylistError("");
+            setPlaylists([]);
+
+            const playlistId = await extractPlaylistId(playlistQuery.trim());
+
+            if (!playlistId) {
+                setPlaylistError("Lien ou identifiant de playlist Deezer invalide.");
+                return;
+            }
+
+            const results = await getPlaylistById(playlistId);
+            setPlaylists(results);
+        } catch (err) {
+            setPlaylistError("Impossible de récupérer la playlist.");
+        } finally {
+            setPlaylistLoading(false);
+        }
+    }
+
     return (
         <View style={styles.container}>
             <Text style={styles.title}>Test API Deezer</Text>
@@ -47,6 +78,44 @@ export default function TestDeezer() {
             />
 
             <Button title="Rechercher" onPress={handleSearch} />
+
+            <Text style={styles.sectionTitle}>Test des playlists</Text>
+
+            <TextInput
+                style={styles.input}
+                value={playlistQuery}
+                onChangeText={setPlaylistQuery}
+                placeholder="Lien ou identifiant de playlist Deezer"
+                autoCapitalize="none"
+                autoCorrect={false}
+            />
+
+            <Button title="Tester la playlist" onPress={handlePlaylistTest} />
+
+            {playlistLoading && <ActivityIndicator size="large" />}
+
+            {playlistError !== "" && (
+                <Text style={styles.error}>{playlistError}</Text>
+            )}
+
+            {playlists.map((playlist) => (
+                <View key={playlist.id} style={styles.playlist}>
+                    <Text style={styles.trackTitle}>{playlist.title}</Text>
+                    <Text>{playlist.count} morceaux</Text>
+                    {playlist.tracks.slice(0, 3).map((track) => (
+                        <View key={track.id} style={styles.playlistTrack}>
+                            <Image
+                                source={{ uri: track.albumCover }}
+                                style={styles.playlistTrackImage}
+                            />
+                            <View style={styles.playlistTrackInfo}>
+                                <Text style={styles.trackTitle}>{track.title}</Text>
+                                <Text>{track.artist}</Text>
+                            </View>
+                        </View>
+                    ))}
+                </View>
+            ))}
 
             {loading && <ActivityIndicator size="large" />}
 
@@ -97,6 +166,33 @@ const styles = StyleSheet.create({
         padding: 12,
         marginBottom: 10,
         borderRadius: 8,
+    },
+    sectionTitle: {
+        fontSize: 18,
+        fontWeight: "bold",
+        marginTop: 25,
+        marginBottom: 10,
+    },
+    playlist: {
+        marginTop: 15,
+        padding: 12,
+        borderWidth: 1,
+        borderColor: "#ddd",
+        borderRadius: 8,
+    },
+    playlistTrack: {
+        flexDirection: "row",
+        alignItems: "center",
+        marginTop: 10,
+        gap: 10,
+    },
+    playlistTrackImage: {
+        width: 50,
+        height: 50,
+        borderRadius: 6,
+    },
+    playlistTrackInfo: {
+        flex: 1,
     },
     count: {
         marginVertical: 15,

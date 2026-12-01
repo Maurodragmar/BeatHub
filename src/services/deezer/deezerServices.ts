@@ -1,5 +1,7 @@
 import { mapDeezerTrack } from "./trackMapper";
-import type { Track } from "../../models/Tracks";
+import type { Track } from "../../models/Track";
+import { mapDeezerPlaylist } from "./playlistMapper";
+import type { Playlist } from "../../models/Playlist";
 
 const DEEZER_API = "https://api.deezer.com";
 
@@ -26,3 +28,60 @@ export async function searchTracks(query: string): Promise<Track[]> {
 
     return uniqueTracks;
 }
+
+export async function extractPlaylistId(url: string): Promise<string | null> {
+  try {
+    if (/^\d+$/.test(url.trim())) {
+      return url.trim();
+    }
+
+    // Lien Deezer classique
+    const directMatch = url.match(
+      /deezer\.com\/(?:[a-z]{2}\/)?playlist\/(\d+)/
+    );
+
+    if (directMatch) {
+      return directMatch[1];
+    }
+
+    // Lien court de partage
+    if (url.startsWith("https://link.deezer.com/")) {
+      const response = await fetch(url, {
+        method: "GET",
+        redirect: "follow",
+      });
+
+      const finalUrl = response.url;
+
+      const shortMatch = finalUrl.match(
+        /deezer\.com\/(?:[a-z]{2}\/)?playlist\/(\d+)/
+      );
+
+      return shortMatch ? shortMatch[1] : null;
+    }
+
+    return null;
+  } catch (error) {
+    console.error("Erreur résolution lien Deezer :", error);
+    return null;
+  }
+}
+
+export async function getPlaylistById(id: string): Promise<Playlist[]> {
+    const response = await fetch(`${DEEZER_API}/playlist/${id}`);
+
+    if (!response.ok) {
+        throw new Error("Erreur lors de la récupération de la playlist");
+    }
+
+    const data = await response.json();
+
+    if (!data.id) {
+        throw new Error("Playlist introuvable");
+    }
+
+    const playlist = mapDeezerPlaylist(data);
+
+    return playlist ? [playlist] : [];
+}
+
