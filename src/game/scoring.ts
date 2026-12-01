@@ -18,6 +18,6 @@ export function appliquerReponse(etat: ScoreState, estCorrecte: boolean): ScoreS
         const bonus = nouveauCombo >= 2 ? 10 * nouveauCombo : 0;
         return{score : etat.score + 100 + bonus, combo : nouveauCombo};
     } else {
-        return{score : Math.max(0, etat.score - 25), combo : 0};
+        return{score : etat.score, combo : 0};
     }
 }
