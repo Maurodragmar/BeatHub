@@ -18,6 +18,7 @@ export function useGame() {
 
         setEtat(appliquerReponse(etat, estCorrecte));
         setIndex(index + 1);
+        player.pause();
     }
 
     function passer() {
