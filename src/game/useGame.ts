@@ -9,6 +9,8 @@ export function useGame(){
     const [index, setIndex] = useState(0);
     const [etat, setEtat] = useState({score : 0, combo : 0});
 
+    const partieTerminee = ( index >= tracks.length ) && (tracks.length > 0);
+
     function repondre(estCorrecte: boolean){
 
         setEtat(appliquerReponse(etat, estCorrecte));
@@ -26,5 +28,5 @@ export function useGame(){
     setEtat({ score: 0, combo: 0 });
 }
        
-    return {tracks, index, etat, repondre, passer, demarrer};
+    return {tracks, index, etat, repondre, passer, demarrer, partieTerminee};
 }

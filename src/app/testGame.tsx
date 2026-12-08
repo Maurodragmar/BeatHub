@@ -27,6 +27,10 @@ export default function TestGame() {
                 <Text>{jeu.tracks[jeu.index].title}</Text>
             )}
 
+            {jeu.partieTerminee && (
+                <Text>Partie terminée, score final : {jeu.etat.score}</Text>
+            )}
+
             <Pressable style={styles.bouton} onPress={() => jeu.repondre(true)}>
                 <Text>Bonne réponse</Text>
             </Pressable>
