@@ -5,6 +5,8 @@ import type { Track } from "../models/Track";
 import { getRandomTracks } from "../services/deezer/deezerServices";
 import { appliquerReponse } from "./scoring";
 
+const DUREE_QUESTION = 15;
+
 export function useGame() {
     const [tracks, setTracks] = useState<Track[]>([]);
     const [index, setIndex] = useState(0);
