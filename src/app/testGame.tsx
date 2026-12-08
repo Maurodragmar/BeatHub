@@ -17,6 +17,7 @@ export default function TestGame() {
             <Text>Question : {jeu.index + 1}</Text>
             <Text>Score : {jeu.etat.score}</Text>
             <Text>Combo : {jeu.etat.combo}</Text>
+            <Text>Temps : {jeu.tempsRestant}</Text>
 
             <Pressable style={styles.bouton} onPress={() => lancer()}>
                 <Text>Démarrer</Text>

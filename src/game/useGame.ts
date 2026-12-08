@@ -11,6 +11,7 @@ export function useGame() {
     const [tracks, setTracks] = useState<Track[]>([]);
     const [index, setIndex] = useState(0);
     const [etat, setEtat] = useState({ score: 0, combo: 0 });
+    const [tempsRestant, setTempsRestant] = useState(DUREE_QUESTION); 
 
     const player = useAudioPlayer(null);
 
@@ -20,6 +21,7 @@ export function useGame() {
 
         setEtat(appliquerReponse(etat, estCorrecte));
         setIndex(index + 1);
+        setTempsRestant(DUREE_QUESTION);
         player.pause();
     }
 
@@ -41,7 +43,8 @@ export function useGame() {
         setTracks(choisis);
         setIndex(0);
         setEtat({ score: 0, combo: 0 });
+        setTempsRestant(DUREE_QUESTION);
     }
 
-    return { tracks, index, etat, repondre, passer, demarrer, partieTerminee, jouerExtrait };
+    return { tracks, index, etat, repondre, passer, demarrer, partieTerminee, jouerExtrait, tempsRestant};
 }
