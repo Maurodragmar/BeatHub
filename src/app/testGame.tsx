@@ -22,6 +22,10 @@ export default function TestGame() {
                 <Text>Démarrer</Text>
             </Pressable>
 
+            <Pressable style={styles.bouton} onPress={() => jeu.jouerExtrait()}>
+                <Text>Écouter l'extrait</Text>
+            </Pressable>
+
             <Text>Morceaux chargés : {jeu.tracks.length}</Text>
             {jeu.index < jeu.tracks.length && (
                 <Text>{jeu.tracks[jeu.index].title}</Text>
