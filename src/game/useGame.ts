@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Track } from "../models/Tracks";
+import type { Track } from "../models/Track";
 import { appliquerReponse } from "./scoring";
 
 export function useGame(){
