@@ -1,8 +1,14 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useGame } from "../game/useGame";
+import { getPlaylistById } from "../services/deezer/deezerServices";
 
 export default function TestGame() {
     const jeu = useGame();
+
+    async function lancer() {
+        const resultat = await getPlaylistById("1290316405");
+        await jeu.demarrer(resultat[0]);
+    }
 
     return (
         <View style={styles.container}>
@@ -11,6 +17,15 @@ export default function TestGame() {
             <Text>Question : {jeu.index + 1}</Text>
             <Text>Score : {jeu.etat.score}</Text>
             <Text>Combo : {jeu.etat.combo}</Text>
+
+            <Pressable style={styles.bouton} onPress={() => lancer()}>
+                <Text>Démarrer</Text>
+            </Pressable>
+
+            <Text>Morceaux chargés : {jeu.tracks.length}</Text>
+            {jeu.index < jeu.tracks.length && (
+                <Text>{jeu.tracks[jeu.index].title}</Text>
+            )}
 
             <Pressable style={styles.bouton} onPress={() => jeu.repondre(true)}>
                 <Text>Bonne réponse</Text>
