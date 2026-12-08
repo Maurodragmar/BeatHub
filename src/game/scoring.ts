@@ -1,11 +1,10 @@
 // Règles du score BeatHub
 // - Bonne réponse : +100 points
 // - Bonus de combo : +10 points × combo, quand le combo est au moins 2
-// - Mauvaise réponse : −25 points
-// - Temps écoulé (pas de réponse) : −25 points, comme une mauvaise réponse
+// - Mauvaise réponse : pas de point
+// - Temps écoulé (pas de réponse) : pas de point, comme une mauvaise réponse
 // - Le combo monte de 1 à chaque bonne réponse
 // - Le combo repasse à 0 à la première erreur ou au premier temps écoulé
-// - Le score ne descend jamais sous 0
 
 export interface ScoreState {
     score: number;
