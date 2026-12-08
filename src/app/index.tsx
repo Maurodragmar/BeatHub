@@ -20,6 +20,13 @@ export default function Index() {
       >
         <Text style={styles.texteBouton}>Historique</Text>
       </Pressable>
+
+      <Pressable
+        style={[styles.bouton, styles.boutonSecondaire]}
+        onPress={() => router.push("./testDeezer")}
+      >
+        <Text style={styles.texteBouton}>Test Deezer</Text>
+      </Pressable>
     </View>
   );
 }

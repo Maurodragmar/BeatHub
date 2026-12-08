@@ -13,6 +13,7 @@ import {
 import {
     extractPlaylistId,
     getPlaylistById,
+    getRandomPlaylists,
     getRandomTracks,
     searchTracks,
 } from "../services/deezer/deezerServices";
@@ -24,10 +25,14 @@ export default function TestDeezer() {
     const [tracks, setTracks] = useState<Track[]>([]);
     const [playlistQuery, setPlaylistQuery] = useState("");
     const [playlists, setPlaylists] = useState<Playlist[]>([]);
+    const [genreQuery, setGenreQuery] = useState("");
+    const [randomPlaylists, setRandomPlaylists] = useState<Playlist[]>([]);
     const [loading, setLoading] = useState(false);
     const [playlistLoading, setPlaylistLoading] = useState(false);
+    const [randomPlaylistsLoading, setRandomPlaylistsLoading] = useState(false);
     const [error, setError] = useState("");
     const [playlistError, setPlaylistError] = useState("");
+    const [randomPlaylistsError, setRandomPlaylistsError] = useState("");
 
     async function handleSearch() {
         try {
@@ -73,92 +78,160 @@ export default function TestDeezer() {
         }
     }
 
+    async function handleRandomPlaylistsTest() {
+        const genre = genreQuery.trim();
+        setRandomPlaylistsError("");
+
+        if (!/^\d+$/.test(genre)) {
+            setRandomPlaylistsError("Saisissez un numéro de genre valide.");
+            return;
+        }
+
+        try {
+            setRandomPlaylistsLoading(true);
+            setRandomPlaylists([]);
+            const results = await getRandomPlaylists(Number(genre));
+            setRandomPlaylists(results);
+        } catch (err) {
+            setRandomPlaylistsError(
+                err instanceof Error
+                    ? err.message
+                    : "Impossible de récupérer les playlists."
+            );
+        } finally {
+            setRandomPlaylistsLoading(false);
+        }
+    }
+
     return (
-        <View style={styles.container}>
-            <Text style={styles.title}>Test API Deezer</Text>
+        <FlatList
+            style={styles.container}
+            contentContainerStyle={styles.content}
+            keyboardShouldPersistTaps="handled"
+            data={tracks}
+            keyExtractor={(item) => item.id.toString()}
+            ListHeaderComponent={
+                <>
+                    <Text style={styles.title}>Test API Deezer</Text>
 
-            <TextInput
-                style={styles.input}
-                value={query}
-                onChangeText={setQuery}
-                placeholder="Rechercher un artiste..."
-            />
+                    <TextInput
+                        style={styles.input}
+                        value={query}
+                        onChangeText={setQuery}
+                        placeholder="Rechercher un artiste..."
+                    />
 
-            <Button title="Rechercher" onPress={handleSearch} />
+                    <Button title="Rechercher" onPress={handleSearch} />
 
-            <Text style={styles.sectionTitle}>Test des playlists</Text>
+                    <Text style={styles.sectionTitle}>Test des playlists</Text>
 
-            <TextInput
-                style={styles.input}
-                value={playlistQuery}
-                onChangeText={setPlaylistQuery}
-                placeholder="Lien ou identifiant de playlist Deezer"
-                autoCapitalize="none"
-                autoCorrect={false}
-            />
+                    <TextInput
+                        style={styles.input}
+                        value={playlistQuery}
+                        onChangeText={setPlaylistQuery}
+                        placeholder="Lien ou identifiant de playlist Deezer"
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                    />
 
-            <Button title="Tester la playlist" onPress={handlePlaylistTest} />
+                    <Button title="Tester la playlist" onPress={handlePlaylistTest} />
 
-            {playlistLoading && <ActivityIndicator size="large" />}
+                    {playlistLoading && <ActivityIndicator size="large" />}
 
-            {playlistError !== "" && (
-                <Text style={styles.error}>{playlistError}</Text>
-            )}
+                    {playlistError !== "" && (
+                        <Text style={styles.error}>{playlistError}</Text>
+                    )}
 
-            {playlists.map((playlist) => (
-                <View key={playlist.id} style={styles.playlist}>
-                    <Text style={styles.trackTitle}>{playlist.title}</Text>
-                    <Text>{playlist.count} morceaux</Text>
-                    {playlist.tracks.slice(0, 3).map((track) => (
-                        <View key={track.id} style={styles.playlistTrack}>
-                            <Image
-                                source={{ uri: track.albumCover }}
-                                style={styles.playlistTrackImage}
-                            />
-                            <View style={styles.playlistTrackInfo}>
-                                <Text style={styles.trackTitle}>{track.title}</Text>
-                                <Text>{track.artist}</Text>
-                            </View>
+                    {playlists.map((playlist) => (
+                        <View key={playlist.id} style={styles.playlist}>
+                            <Text style={styles.trackTitle}>{playlist.title}</Text>
+                            <Text>{playlist.count} morceaux</Text>
+                            {playlist.tracks.slice(0, 3).map((track) => (
+                                <View key={track.id} style={styles.playlistTrack}>
+                                    <Image
+                                        source={{ uri: track.albumCover }}
+                                        style={styles.playlistTrackImage}
+                                    />
+                                    <View style={styles.playlistTrackInfo}>
+                                        <Text style={styles.trackTitle}>{track.title}</Text>
+                                        <Text>{track.artist}</Text>
+                                    </View>
+                                </View>
+                            ))}
                         </View>
                     ))}
-                </View>
-            ))}
 
-            {loading && <ActivityIndicator size="large" />}
+                    <Text style={styles.sectionTitle}>Test des playlists par genre</Text>
 
-            {error !== "" && <Text style={styles.error}>{error}</Text>}
+                    <TextInput
+                        style={styles.input}
+                        value={genreQuery}
+                        onChangeText={setGenreQuery}
+                        placeholder="Numéro du genre"
+                        keyboardType="number-pad"
+                    />
 
-            <Text style={styles.count}>
-                {tracks.length} morceaux récupérés
-            </Text>
+                    <Button
+                        title="Tester getRandomPlaylists"
+                        onPress={handleRandomPlaylistsTest}
+                    />
 
-            <FlatList
-                data={tracks}
-                keyExtractor={(item) => item.id.toString()}
-                renderItem={({ item }) => (
-                    <View style={styles.track}>
-                        <Image
-                            source={{ uri: item.albumCover }}
-                            style={styles.image}
-                        />
+                    {randomPlaylistsLoading && <ActivityIndicator size="large" />}
 
-                        <View>
-                            <Text style={styles.trackTitle}>{item.title}</Text>
-                            <Text>{item.artist}</Text>
-                            <Text style={styles.preview}>
-                                Préécoute : {item.previewUrl ? "OK" : "Indisponible"}
+                    {randomPlaylistsError !== "" && (
+                        <Text style={styles.error}>{randomPlaylistsError}</Text>
+                    )}
+
+                    {randomPlaylists.length > 0 && (
+                        <Text style={styles.count}>
+                            {randomPlaylists.length} playlists retournées
+                        </Text>
+                    )}
+
+                    {randomPlaylists.map((playlist) => (
+                        <View key={playlist.id} style={styles.playlist}>
+                            <Text style={styles.trackTitle}>{playlist.title}</Text>
+                            <Text>ID : {playlist.id}</Text>
+                            <Text>
+                                {playlist.count} morceaux ({playlist.tracks.length} chargés)
                             </Text>
                         </View>
+                    ))}
+
+                    {loading && <ActivityIndicator size="large" />}
+
+                    {error !== "" && <Text style={styles.error}>{error}</Text>}
+
+                    <Text style={styles.count}>
+                        {tracks.length} morceaux récupérés
+                    </Text>
+                </>
+            }
+            renderItem={({ item }) => (
+                <View style={styles.track}>
+                    <Image
+                        source={{ uri: item.albumCover }}
+                        style={styles.image}
+                    />
+
+                    <View>
+                        <Text style={styles.trackTitle}>{item.title}</Text>
+                        <Text>{item.artist}</Text>
+                        <Text style={styles.preview}>
+                            Préécoute : {item.previewUrl ? "OK" : "Indisponible"}
+                        </Text>
                     </View>
-                )}
-            />
-        </View>
+                </View>
+            )}
+        />
     );
 }
 
 const styles = StyleSheet.create({
     container: {
         flex: 1,
+    },
+    content: {
         padding: 20,
         paddingTop: 60,
     },
