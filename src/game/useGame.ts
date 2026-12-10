@@ -27,6 +27,11 @@ export function useGame() {
         return () => clearTimeout(attente);
     }, [tempsRestant, tracks.length, partieTerminee]);
 
+    useEffect(() => {
+        if (tracks.length === 0 || partieTerminee) return;
+        jouerExtrait();
+    }, [tracks, index]);
+
     function repondre(estCorrecte: boolean) {
 
         setEtat(appliquerReponse(etat, estCorrecte));
