@@ -19,6 +19,10 @@ export function useGame() {
 
     useEffect(() => {
         if (tracks.length === 0 || partieTerminee) return;
+        if (tempsRestant === 0) {
+            passer();
+            return;
+        }
         const attente = setTimeout(() => setTempsRestant(tempsRestant - 1), 1000);
         return () => clearTimeout(attente);
     }, [tempsRestant, tracks.length, partieTerminee]);
