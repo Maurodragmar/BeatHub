@@ -1,5 +1,5 @@
 import { setAudioModeAsync, useAudioPlayer } from "expo-audio";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { Playlist } from "../models/Playlist";
 import type { Track } from "../models/Track";
 import { getRandomTracks } from "../services/deezer/deezerServices";
@@ -11,11 +11,17 @@ export function useGame() {
     const [tracks, setTracks] = useState<Track[]>([]);
     const [index, setIndex] = useState(0);
     const [etat, setEtat] = useState({ score: 0, combo: 0 });
-    const [tempsRestant, setTempsRestant] = useState(DUREE_QUESTION); 
+    const [tempsRestant, setTempsRestant] = useState(DUREE_QUESTION);
 
     const player = useAudioPlayer(null);
 
     const partieTerminee = (index >= tracks.length) && (tracks.length > 0);
+
+    useEffect(() => {
+        if (tracks.length === 0 || partieTerminee) return;
+        const attente = setTimeout(() => setTempsRestant(tempsRestant - 1), 1000);
+        return () => clearTimeout(attente);
+    }, [tempsRestant, tracks.length, partieTerminee]);
 
     function repondre(estCorrecte: boolean) {
 
@@ -46,5 +52,5 @@ export function useGame() {
         setTempsRestant(DUREE_QUESTION);
     }
 
-    return { tracks, index, etat, repondre, passer, demarrer, partieTerminee, jouerExtrait, tempsRestant};
+    return { tracks, index, etat, repondre, passer, demarrer, partieTerminee, jouerExtrait, tempsRestant };
 }
