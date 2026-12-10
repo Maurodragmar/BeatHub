@@ -44,6 +44,11 @@ export function useGame() {
         repondre(false);
     }
 
+    function verifier(choisi: Track) {
+        const morceau = tracks[index];
+        if (morceau) repondre(choisi.id === morceau.id);
+    }
+
     function jouerExtrait() {
         const morceau = tracks[index];
         if (morceau) {
@@ -61,5 +66,5 @@ export function useGame() {
         setTempsRestant(DUREE_QUESTION);
     }
 
-    return { tracks, index, etat, repondre, passer, demarrer, partieTerminee, jouerExtrait, tempsRestant };
+    return { tracks, index, etat, repondre, passer, demarrer, partieTerminee, jouerExtrait, tempsRestant,verifier };
 }
