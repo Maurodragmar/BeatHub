@@ -1,37 +1,65 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions, } from "react-native";
+import {
+  ActivityIndicator,
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  useWindowDimensions,
+} from "react-native";
+import { extractPlaylistId } from "../services/deezer/deezerServices";
 
 const MODES = [
   { id: "disney", nom: "Disney", image: require("../../assets/images/disney.jpeg"), couleur: "#4C1D95" },
   { id: "rap", nom: "Rap français", image: require("../../assets/images/rap.jpeg"), couleur: "#C026D3" },
   { id: "pop", nom: "Pop", image: require("../../assets/images/pop.jpeg"), couleur: "#1E3A8A" },
-  { id: "rock", nom: "rock", image: require("../../assets/images/rock.jpeg"), couleur: "#1E3A8A" },
+  { id: "rock", nom: "Rock", image: require("../../assets/images/rock.jpeg"), couleur: "#1E3A8A" },
 ];
 
 export default function MenuJouer() {
   const { width } = useWindowDimensions();
   const [choix, setChoix] = useState("");
-  const [recherche, setRecherche] = useState("");
+  const [playlistUrl, setPlaylistUrl] = useState("");
+  const [playlistLoading, setPlaylistLoading] = useState(false);
+  const [playlistError, setPlaylistError] = useState("");
 
   const taille = (width - 24 - 10) / 2;
 
-  const modesAffiches = MODES.filter((mode) =>
-    mode.nom.toLowerCase().includes(recherche.toLowerCase())
-  );
-
   function toucherMode(id: string) {
     if (choix === id) {
-      router.push({ pathname: "/mode/[mode]", params: { mode: id } });
+      router.push({ pathname: "/jeu", params: { mode: id } });
     } else {
       setChoix(id);
     }
   }
 
-  function changerRecherche(texte: string) {
-    setRecherche(texte);
-    setChoix("");
+  async function lancerPlaylist() {
+    const url = playlistUrl.trim();
+    if (!url || playlistLoading) {
+      return;
+    }
+
+    setPlaylistLoading(true);
+    setPlaylistError("");
+
+    try {
+      const playlistId = await extractPlaylistId(url);
+      if (!playlistId) {
+        setPlaylistError("Lien de playlist Deezer invalide.");
+        return;
+      }
+
+      router.push({ pathname: "/jeu", params: { playlistId } });
+    } catch {
+      setPlaylistError("Impossible de vérifier ce lien Deezer.");
+    } finally {
+      setPlaylistLoading(false);
+    }
   }
 
   return (
@@ -46,18 +74,41 @@ export default function MenuJouer() {
         <Text style={styles.texteRetour}>← Retour</Text>
       </Pressable>
 
-      <Text style={styles.titre}>Choisis ton style</Text>
+      <Text style={styles.titre}>Choisis une Playlist</Text>
 
       <TextInput
         style={styles.recherche}
-        value={recherche}
-        onChangeText={changerRecherche}
-        placeholder="Rechercher un style"
+        value={playlistUrl}
+        onChangeText={setPlaylistUrl}
+        placeholder="Colle un lien de playlist Deezer"
         placeholderTextColor="rgba(255,255,255,0.5)"
+        autoCapitalize="none"
+        autoCorrect={false}
+        keyboardType="url"
+        returnKeyType="go"
+        onSubmitEditing={() => void lancerPlaylist()}
       />
+      <Pressable
+        style={[
+          styles.boutonPlaylist,
+          (!playlistUrl.trim() || playlistLoading) && styles.boutonDesactive,
+        ]}
+        onPress={() => void lancerPlaylist()}
+        disabled={!playlistUrl.trim() || playlistLoading}
+      >
+        {playlistLoading ? (
+          <ActivityIndicator color="#fff" />
+        ) : (
+          <Text style={styles.texteBoutonPlaylist}>Jouer avec cette playlist</Text>
+        )}
+      </Pressable>
+      {playlistError !== "" && (
+        <Text style={styles.erreurPlaylist}>{playlistError}</Text>
+      )}
+      <Text style={styles.ou}>Ou choisis un mode</Text>
 
       <ScrollView contentContainerStyle={styles.liste} keyboardShouldPersistTaps="handled">
-        {modesAffiches.map((mode) => {
+        {MODES.map((mode) => {
           const estChoisi = choix === mode.id;
           return (
             <Pressable
@@ -106,6 +157,7 @@ const styles = StyleSheet.create({
   },
   recherche: {
     marginHorizontal: 12,
+    marginTop: 4,
     height: 48,
     borderRadius: 24,
     paddingHorizontal: 18,
@@ -114,6 +166,34 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.14)",
     borderWidth: 1,
     borderColor: "rgba(255,255,255,0.3)",
+  },
+  boutonPlaylist: {
+    minHeight: 46,
+    marginHorizontal: 12,
+    marginTop: 10,
+    borderRadius: 23,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#7C3AED",
+  },
+  boutonDesactive: {
+    opacity: 0.55,
+  },
+  texteBoutonPlaylist: {
+    color: "#fff",
+    fontSize: 15,
+    fontWeight: "700",
+  },
+  erreurPlaylist: {
+    color: "#FCA5A5",
+    textAlign: "center",
+    marginTop: 8,
+    marginHorizontal: 16,
+  },
+  ou: {
+    color: "rgba(255,255,255,0.8)",
+    textAlign: "center",
+    marginTop: 16,
   },
   liste: {
     flexDirection: "row",

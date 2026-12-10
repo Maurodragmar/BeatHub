@@ -92,7 +92,7 @@ export async function getRandomTracks(count: number, playlist: Playlist): Promis
 }
 
 export async function getRandomPlaylists(genre: number): Promise<Playlist[]> {
-  const response = await fetch(`${DEEZER_API}/chart/${genre}/playlists?limit=50`);
+  const response = await fetch(`${DEEZER_API}/chart/${genre}/playlists?limit=25`);
   const data = await response.json();
   const playlists: Playlist[] = data.data
     ?.map((item: any) => mapDeezerPlaylist(item))
