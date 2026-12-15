@@ -21,7 +21,7 @@ export default function Index() {
         <Text style={styles.texteBouton}>Historique</Text>
       </Pressable>
 
-      <Pressable
+      {/* <Pressable
         style={[styles.bouton, styles.boutonSecondaire]}
         onPress={() => router.push("./testDeezer")}
       >
@@ -33,7 +33,7 @@ export default function Index() {
         onPress={() => router.push("./testGame")}
       >
         <Text style={styles.texteBouton}>Test Game</Text>
-      </Pressable>
+      </Pressable> */}
     </View>
   );
 }

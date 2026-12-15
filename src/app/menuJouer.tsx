@@ -16,7 +16,7 @@ import { extractPlaylistId } from "../services/deezer/deezerServices";
 
 const MODES = [
   { id: "disney", nom: "Disney", image: require("../../assets/images/disney.jpeg"), couleur: "#4C1D95" },
-  { id: "rap", nom: "Rap français", image: require("../../assets/images/rap.jpeg"), couleur: "#C026D3" },
+  { id: "rap", nom: "Rap", image: require("../../assets/images/rap.jpeg"), couleur: "#C026D3" },
   { id: "pop", nom: "Pop", image: require("../../assets/images/pop.jpeg"), couleur: "#1E3A8A" },
   { id: "rock", nom: "Rock", image: require("../../assets/images/rock.jpeg"), couleur: "#1E3A8A" },
 ];
@@ -71,7 +71,7 @@ export default function MenuJouer() {
       <View style={[StyleSheet.absoluteFill, styles.voile]} />
 
       <Pressable onPress={() => router.back()} style={styles.retour}>
-        <Text style={styles.texteRetour}>← Retour</Text>
+        <Text style={styles.texteRetour}>Retour</Text>
       </Pressable>
 
       <Text style={styles.titre}>Choisis une Playlist</Text>

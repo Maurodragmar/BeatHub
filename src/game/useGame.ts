@@ -1,11 +1,11 @@
 import { setAudioModeAsync, useAudioPlayer } from "expo-audio";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { Playlist } from "../models/Playlist";
 import type { Track } from "../models/Track";
 import { getRandomTracks } from "../services/deezer/deezerServices";
 import { appliquerReponse } from "./scoring";
 
-const DUREE_QUESTION = 15;
+const DUREE_QUESTION = 3600;
 
 export function useGame() {
     const [tracks, setTracks] = useState<Track[]>([]);
@@ -50,11 +50,19 @@ export function useGame() {
     }
 
     function jouerExtrait() {
-        const morceau = tracks[index];
-        if (morceau) {
-            player.replace({ uri: morceau.previewUrl });
-            player.play();
+    const morceau = tracks[index];
+    if (!morceau) return;
+    player.replace({ uri: morceau.previewUrl });
+    player.play();
+    let essais = 0;
+    const verification = setInterval(() => {
+        essais++;
+        if (player.playing || essais > 8) {
+            clearInterval(verification);
+            return;
         }
+        player.play();
+    }, 400);
     }
 
     async function demarrer(playlist: Playlist) {

@@ -1,6 +1,9 @@
+import { useEffect } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useGame } from "../game/useGame";
 import { getPlaylistById } from "../services/deezer/deezerServices";
+import { sauvegarderPartie } from "../services/parties";
+
 
 export default function TestGame() {
     const jeu = useGame();
@@ -9,7 +12,11 @@ export default function TestGame() {
         const resultat = await getPlaylistById("1290316405");
         await jeu.demarrer(resultat[0]);
     }
-
+    useEffect(() => {
+    if (jeu.partieTerminee) {
+        sauvegarderPartie(jeu.etat.score, "Rap");
+    }
+    }, [jeu.partieTerminee]);
     return (
         <View style={styles.container}>
             <Text style={styles.titre}>Test du jeu</Text>
@@ -49,6 +56,7 @@ export default function TestGame() {
             </Pressable>
         </View>
     );
+    
 }
 
 const styles = StyleSheet.create({
